@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traduttore · The Careless Journey</title>
+<meta name="robots" content="noindex">
+<!-- Gli stili delle scritte e del traduttore arrivano dal sito della campagna: così i simboli sono identici a quelli della chat. -->
+<link rel="stylesheet" href="https://zzago-dm.github.io/careless-journey/css/47-sessioni.css">
+<style>
+  html,body{margin:0;background:#1a120b;color:#f3e2bf;font-family:Georgia,"Times New Roman",serif}
+  body{min-height:100vh;background:radial-gradient(ellipse at top,#3a2414 0%,#1a120b 60%)}
+  header{text-align:center;padding:28px 16px 8px}
+  header h1{margin:0;font-variant:small-caps;letter-spacing:.12em;color:#e8c47a;font-size:1.9em}
+  header p{margin:6px 0 0;font-style:italic;color:#c9ab78}
+  header a{color:#e8c47a}
+  main{display:flex;justify-content:center;padding:12px 12px 40px}
+  #trd-app{width:min(760px,100%)}
+  .trd-chi{font-size:.62em;font-weight:normal;display:flex;align-items:center;gap:6px}
+  .trd-chi select{font:inherit;padding:3px}
+  footer{text-align:center;font-size:.8em;color:#8a7350;padding:0 0 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗝 Traduttore delle lingue</h1>
+  <p>The Careless Journey · <a href="https://zzago-dm.github.io/careless-journey/">torna al sito della campagna</a></p>
+</header>
+<main><div id="trd-app"></div></main>
+<footer>Gli alfabeti sono gli stessi della chat del sito: quello che scrivi qui è identico a quello che compare nei messaggi.</footer>
+
+<script>
+/* Sito separato del traduttore.
+   - Alfabeti e traduttore vengono caricati dal sito della campagna (stesso codice della chat: nessuna differenza possibile).
+   - Chi sei: le chiavi d'accesso salvate dal sito della campagna su questo dispositivo (stesso indirizzo zzago-dm.github.io).
+   - Lingue conosciute: Zzago-DM/gruppo › lingue.json, lo stesso file che usa la chat. */
+(function(){
+  window.TCJ_BASE = "https://zzago-dm.github.io/careless-journey/";
+  window.TCJ_TRD_PAGINA = true;
+  window.SC_CHARS = [{ k: "athena", n: "Athena" }, { k: "panlan", n: "Pan Lan" }, { k: "asonnes", n: "Asonnes" }];
+  var API = "https://api.github.com/repos/", GRUPPO = "Zzago-DM/gruppo", FILE = "lingue.json";
+  function leggiJ(k){ try { return JSON.parse(localStorage.getItem(k) || "null") || {}; } catch(e){ return {}; } }
+  function salvaJ(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function tokMaster(){ return leggiJ("tcjgh_master").token || ""; }
+  function tokPg(k){ var s = leggiJ("tcjgh_" + k); return (s.token && s.repo) ? s.token : ""; }
+  /* le identità presenti su questo dispositivo */
+  function identita(){
+    var out = []; if(tokMaster()) out.push({ k: "master", n: "Master" });
+    SC_CHARS.forEach(function(c){ if(tokPg(c.k)) out.push(c); });
+    return out;
+  }
+  var scelta = leggiJ("tcj-trd-chi").k || "";
+  function io(){ var I = identita(); if(!I.length) return ""; if(I.some(function(x){ return x.k === scelta; })) return scelta; return I[0].k; }
+  window.tcjIo = io;
+  window.tcjTrdChi = function(){
+    var I = identita(); if(I.length < 2) return I.length ? '<span class="trd-chi">' + I[0].n + '</span>' : "";
+    var me = io();
+    return '<label class="trd-chi">Sei <select id="trd-chi">' + I.map(function(x){ return '<option value="' + x.k + '"' + (x.k === me ? " selected" : "") + '>' + x.n + '</option>'; }).join("") + '</select></label>';
+  };
+  document.addEventListener("change", function(e){ if(e.target && e.target.id === "trd-chi"){ scelta = e.target.value; salvaJ("tcj-trd-chi", { k: scelta }); if(window.tcjTraduttore) window.tcjTraduttore(); } });
+
+  /* lingue conosciute: stesso file della chat */
+  var CONOSCE = leggiJ("tcj-lingue-conosciute").pg || {}, asc = [];
+  function tokLettura(){ var m = tokMaster(); if(m) return m; for(var i = 0; i < SC_CHARS.length; i++){ var t = tokPg(SC_CHARS[i].k); if(t) return t; } return ""; }
+  function b64e(str){ var by = new TextEncoder().encode(str), bin = ""; for(var i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); }
+  function b64d(b){ var bin = atob(String(b).replace(/\s/g, "")), by = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); return new TextDecoder().decode(by); }
+  function gh(tok, metodo, perc, corpo, raw){
+    var h = { "Accept": raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Authorization": "Bearer " + tok };
+    if(corpo) h["Content-Type"] = "application/json";
+    return fetch(API + GRUPPO + perc + (metodo === "GET" ? "?_=" + Date.now() : ""), { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined, cache: "no-store" });
+  }
+  function avvisa(){ asc.forEach(function(f){ try { f(); } catch(e){} }); }
+  window.tcjConosce = function(pg, l){ return !!(pg && l && (CONOSCE[pg] || []).indexOf(l) >= 0); };
+  window.tcjConosciuteTutte = function(){ return JSON.parse(JSON.stringify(CONOSCE)); };
+  window.tcjConosciuteAscolta = function(f){ asc.push(f); };
+  window.tcjConosciuteCarica = function(){
+    var tok = tokLettura(); if(!tok) return Promise.resolve(CONOSCE);
+    return gh(tok, "GET", "/contents/" + FILE, null, true).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(j){ CONOSCE = j.pg || {}; salvaJ("tcj-lingue-conosciute", { pg: CONOSCE }); }
+      return CONOSCE;
+    }).catch(function(){ return CONOSCE; });
+  };
+  window.tcjConosciuteSalva = function(nuove){
+    var tok = tokMaster(); if(!tok) return Promise.reject(new Error("Serve la chiave del Master"));
+    return gh(tok, "GET", "/contents/" + FILE).then(function(r){ return r.status === 404 ? null : r.json(); }).then(function(j){
+      var d = {}; if(j && j.content){ try { d = JSON.parse(b64d(j.content)); } catch(e){} }
+      d.pg = nuove; d.app = "the-careless-journey"; d.agg = new Date().toISOString();
+      var corpo = { message: "Lingue conosciute dagli Slayer", content: b64e(JSON.stringify(d)) }; if(j && j.sha) corpo.sha = j.sha;
+      return gh(tok, "PUT", "/contents/" + FILE, corpo);
+    }).then(function(r){ if(!r.ok) throw new Error("GitHub ha risposto " + r.status); CONOSCE = JSON.parse(JSON.stringify(nuove)); salvaJ("tcj-lingue-conosciute", { pg: CONOSCE }); avvisa(); });
+  };
+})();
+</script>
+<script>
+/* carica lingue.js e traduttore.js dal sito della campagna, sempre aggiornati */
+(function(){
+  var B = window.TCJ_BASE, v = "?t=" + Date.now().toString(36);
+  function carica(src, ok){ var s = document.createElement("script"); s.src = B + src + v; s.onload = ok; s.onerror = function(){ document.getElementById("trd-app").innerHTML = '<p style="text-align:center">Non riesco a caricare gli alfabeti dal sito della campagna. Riprova tra poco.</p>'; }; document.body.appendChild(s); }
+  carica("js/lingue.js", function(){ carica("js/traduttore.js", function(){ window.tcjTraduttore(); }); });
+})();
+</script>
+</body>
+</html>
