@@ -11,19 +11,9 @@
   /* colore del sito: azzurro Glaciale (12/12/2026) */
   html,body{margin:0;background:#081219;color:#e4f1f7;font-family:Georgia,"Times New Roman",serif}
   body{min-height:100vh;background:radial-gradient(ellipse at top,#16374a 0%,#081219 62%)}
-  header{text-align:center;padding:28px 16px 8px}
+  header{text-align:center;padding:44px 16px 8px}
   header h1{margin:0;font-variant:small-caps;letter-spacing:.12em;color:#7ec8e3;font-size:1.9em;text-shadow:0 0 18px rgba(126,200,227,.35)}
   header p{margin:6px 0 0;font-style:italic;color:#9fc3d3}
-  /* pulsanti degli altri siti: stessi colori dell'entrata del sito della campagna */
-  .siti{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px;margin:16px auto 4px}
-  .siti a,.siti span{font-variant:small-caps;letter-spacing:.08em;font-size:.88em;text-decoration:none;padding:7px 13px;border:1px solid;border-radius:2px;white-space:nowrap;transition:background .25s,color .25s}
-  .s-oro{color:#f5b335;border-color:rgba(233,164,28,.7);background:rgba(233,164,28,.08)}.s-oro:hover{background:#e9a41c;color:#1a1204}
-  .s-radiante{color:#ead9ff;border-color:rgba(212,168,255,.7)}.s-radiante:hover{background:#d4a8ff;color:#1a1226}
-  .s-oscuro{color:#c9b3ff;border-color:rgba(136,96,208,.6)}.s-oscuro:hover{background:#6a3fbf;color:#fff}
-  .s-glaciale{color:#081219;background:#7ec8e3;border-color:#7ec8e3}
-  .s-ardente{color:#ff8a5c;border-color:rgba(224,90,32,.6)}.s-ardente:hover{background:#e05a20;color:#1a0904}
-  .s-fulmine{color:#ffe866;border-color:rgba(240,208,32,.55)}.s-fulmine:hover{background:#f0d020;color:#1a1604}
-  .s-terra{color:#8fd07f;border-color:rgba(74,150,64,.6)}.s-terra:hover{background:#4a9640;color:#081219}
   main{display:flex;justify-content:center;padding:12px 12px 40px}
   #trd-app{width:min(760px,100%)}
   .trd-chi{font-size:.62em;font-weight:normal;display:flex;align-items:center;gap:6px}
@@ -35,15 +25,6 @@
 <header>
   <h1>🗝 Traduttore delle lingue</h1>
   <p>The Careless Journey</p>
-  <nav class="siti" aria-label="Gli altri siti della campagna">
-    <a class="s-oro" href="https://zzago-dm.github.io/careless-journey/" target="_blank" rel="noopener">🏰 Sito completo</a>
-    <a class="s-radiante" href="https://zzago-dm.github.io/Manuale-Cacciatore/Manuale_dello_slayer.pdf" target="_blank" rel="noopener">📖 Manuale</a>
-    <a class="s-oscuro" href="https://zzago-dm.github.io/tcj-schede/" target="_blank" rel="noopener">📜 Scheda</a>
-    <span class="s-glaciale" aria-current="page">🗝 Traduttore</span>
-    <a class="s-ardente" href="https://www.owlbear.rodeo/room/jrCXLMk2u9Yz/The%20Faint%20Maker" target="_blank" rel="noopener">⚔ Owlbear</a>
-    <a class="s-fulmine" href="https://zzago-dm.github.io/bestiario/" target="_blank" rel="noopener">⚡ Bestiario</a>
-    <a class="s-terra" href="https://zzago-dm.github.io/mappa_espansa/" target="_blank" rel="noopener">🗺 Mappa 3D</a>
-  </nav>
 </header>
 <main><div id="trd-app"></div></main>
 <footer>Gli alfabeti sono gli stessi della chat del sito: quello che scrivi qui è identico a quello che compare nei messaggi.</footer>
@@ -118,5 +99,7 @@
   carica("js/lingue.js", function(){ carica("js/traduttore.js", function(){ window.tcjTraduttore(); }); });
 })();
 </script>
+  <!-- menu dei siti della campagna (unico, sta nel sito completo) -->
+  <script src="https://zzago-dm.github.io/careless-journey/js/siti-menu.js" defer></script>
 </body>
 </html>
