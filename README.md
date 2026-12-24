@@ -1,5 +1,7 @@
 # Traduttore delle lingue · The Careless Journey
 
-Sito separato del traduttore. Gli alfabeti e il traduttore vengono caricati dal sito della campagna
-(`js/lingue.js` e `js/traduttore.js` di Zzago-DM/careless-journey), quindi sono sempre identici a quelli della chat.
-Le lingue sbloccate per ogni Slayer stanno in Zzago-DM/gruppo › `lingue.json`.
+https://zzago-dm.github.io/tcj-traduttore/
+
+Scrive e legge le 14 lingue delle isole, con i fogli degli alfabeti in PDF. È aperto a tutti, senza accesso.
+
+Qui c'è solo la pagina: alfabeti, traduttore, stile e PDF stanno nel sito della campagna (`careless-journey`: `js/lingue.js`, `js/traduttore.js`, `css/47-sessioni.css`, `media/alfabeti/`), gli stessi usati dalla chat. Per cambiare una lingua si lavora là; le modifiche compaiono qui entro una decina di minuti.
